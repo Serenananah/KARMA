@@ -7,7 +7,7 @@ This branch reorganizes the original `WZX0Swarm0Robotics/KARMA` codebase into a 
 - The planner is now an installable package under `src/karma` instead of a hard-coded standalone script.
 - Configuration is loaded from environment variables instead of editing API keys directly inside source files.
 - Prompt loading, JSON I/O, and run artifact persistence are split into dedicated modules.
-- Planner runs now write reproducibility artifacts under `artifacts/runs/<timestamp>/`.
+- Planner runs now write reproducibility artifacts under `artifacts/runs/<timestamp>/`, together with a compact run summary and a latest-run pointer.
 - Legacy execution scripts remain available under `scripts/`, but entrypoints now use repository-relative paths.
 
 ## Repository Layout
@@ -53,6 +53,8 @@ The run will create:
 - `artifacts/runs/<timestamp>/metadata.json`
 - `artifacts/runs/<timestamp>/response.json` when the API is used
 - `artifacts/runs/<timestamp>/generated_code.py` when a function is generated
+- `artifacts/runs/<timestamp>/summary.json` for a concise machine-readable run summary
+- `artifacts/latest_run.json` to quickly locate the newest planner run
 
 ## Notes
 
