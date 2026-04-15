@@ -1,16 +1,25 @@
+from __future__ import annotations
+
 import subprocess
+import sys
+from pathlib import Path
 
-def run_script(script_path):
-    try:
-        result = subprocess.run(['python', script_path], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        print(f"Output of {script_path}:\n{result.stdout}")
-    except subprocess.CalledProcessError as e:
-        print(f"Error running {script_path}:\n{e.stderr}")
 
-# 先运行 llm_as_planner.py
-print("Running llm_as_planner.py...")
-run_script('/home/user/wzx/SMART-LLM1/scripts/llm_as_planner.py')
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PLANNER = REPO_ROOT / "scripts" / "llm_as_planner.py"
+EXECUTOR = REPO_ROOT / "scripts" / "execute_LLM_plan.py"
 
-# 然后运行 execute_LLM_plan.py
-print("Running execute_LLM_plan.py...")
-run_script('/home/user/wzx/SMART-LLM1/scripts/execute_LLM_plan.py')
+
+def run_script(path: Path) -> None:
+    result = subprocess.run([sys.executable, str(path)], text=True, capture_output=True)
+    print(f"===== {path.name} =====")
+    if result.stdout:
+        print(result.stdout)
+    if result.returncode != 0:
+        print(result.stderr)
+        raise SystemExit(result.returncode)
+
+
+if __name__ == "__main__":
+    run_script(PLANNER)
+    run_script(EXECUTOR)

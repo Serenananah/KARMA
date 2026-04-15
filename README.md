@@ -1,51 +1,60 @@
-# **KARMA: Augmenting Embodied AI Agents with Long-and-short Term Memory Systems**
-## Setup
+# KARMA Refactor Branch
 
-To get started, clone the KARMA repository:
-```
-git clone https://github.com/WZX0Swarm0Robotics/KARMA
+This branch reorganizes the original `WZX0Swarm0Robotics/KARMA` codebase into a structure that is easier to inspect, configure, and extend for experiments.
+
+## What Changed
+
+- The planner is now an installable package under `src/karma` instead of a hard-coded standalone script.
+- Configuration is loaded from environment variables instead of editing API keys directly inside source files.
+- Prompt loading, JSON I/O, and run artifact persistence are split into dedicated modules.
+- Planner runs now write reproducibility artifacts under `artifacts/runs/<timestamp>/`.
+- Legacy execution scripts remain available under `scripts/`, but entrypoints now use repository-relative paths.
+
+## Repository Layout
+
+```text
+KARMA/
+├── artifacts/              # planner run outputs and metadata
+├── logs/                   # legacy runtime logs consumed by the original executor
+├── memory/                 # long-term and short-term memory files
+├── prompts/                # prompt templates used by the planner
+├── resources/              # action definitions and simulator resources
+├── scripts/                # thin entrypoints and legacy runtime scripts
+├── src/karma/              # refactored planner package
+├── ALFRED_L/               # task assets from the original repository
+└── NOTE.md                 # repository observations and refactor notes
 ```
 
-Switch to the karma directory
-```
+## Installation
+
+```bash
 cd KARMA
+python3 -m pip install -e .
+export KARMA_OPENAI_API_KEY=your_api_key_here
 ```
 
-Create a conda environment (or virtualenv):
-```
-conda env create -f environment.yml
-```
+## Planner Usage
 
-Activate the virtual environment
-```
-conda activate karma
+Dry-run mode materializes prompts and metadata without calling the API:
+
+```bash
+python3 scripts/llm_as_planner.py --dry-run
 ```
 
-## Creating OpenAI API Key
-The code relies on OpenAI API. Create an API Key at https://platform.openai.com/.
+Run the planner with an explicit task:
 
-In file /karma/scripts/llm_as_planner.py, change 'your_key' in line 4 of the code to your own OpenAI api key.
-
-In file /karma/scripts/execute_LLM_plan.py, add the following code: api_key = 'your_key'
-
-## Running Script
-Run the following command to generate output execuate python scripts to perform the tasks in the given AI2Thor floor plans. 
-
-Refer to https://ai2thor.allenai.org/demo for the layout of various AI2Thor floor plans.
-
+```bash
+python3 scripts/llm_as_planner.py --task "wash an apple and put it on the countertop"
 ```
-python3 scripts/GUI_karma.py 
-```
-Note: You can enter the tasks you want the agent to perform in the GUI, for example："wash an apple and put it on the countertop", "slice an apple and place it on the plate". 
 
-## Citation
-If you find our paper and code useful in your research, please consider giving a star ⭐ and citation 📝:
+The run will create:
 
-```
-@article{wang2024karma,
-  title={Karma: Augmenting embodied ai agents with long-and-short term memory systems},
-  author={Wang, Zixuan and Yu, Bo and Zhao, Junzhe and Sun, Wenhao and Hou, Sai and Liang, Shuai and Hu, Xing and Han, Yinhe and Gan, Yiming},
-  journal={arXiv preprint arXiv:2409.14908},
-  year={2024}
-}
-```
+- `artifacts/runs/<timestamp>/messages.json`
+- `artifacts/runs/<timestamp>/metadata.json`
+- `artifacts/runs/<timestamp>/response.json` when the API is used
+- `artifacts/runs/<timestamp>/generated_code.py` when a function is generated
+
+## Notes
+
+- `scripts/execute_LLM_plan.py` is still part of the legacy runtime and has not yet been fully modularized.
+- The original data directories are kept intact to avoid breaking the simulator workflow while improving the planner-side organization first.
